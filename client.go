@@ -1,4 +1,4 @@
-package api
+package gosure
 
 import (
 	"bytes"
@@ -7,8 +7,6 @@ import (
 	"io"
 	"net/http"
 	"time"
-
-	"github.com/perbu/go-sure/internal/models"
 )
 
 const (
@@ -152,14 +150,14 @@ func (c *Client) doRequest(method, path string, body interface{}) ([]byte, error
 }
 
 // GetDashboard returns the main dashboard with all devices, pets, households
-func (c *Client) GetDashboard() (*models.Dashboard, error) {
+func (c *Client) GetDashboard() (*Dashboard, error) {
 	respBody, err := c.doRequest(http.MethodGet, "/api/me/start", nil)
 	if err != nil {
 		return nil, err
 	}
 
 	var resp struct {
-		Data models.Dashboard `json:"data"`
+		Data Dashboard `json:"data"`
 	}
 	if err := json.Unmarshal(respBody, &resp); err != nil {
 		return nil, fmt.Errorf("decode dashboard: %w", err)
@@ -169,14 +167,14 @@ func (c *Client) GetDashboard() (*models.Dashboard, error) {
 }
 
 // GetDevices returns all devices
-func (c *Client) GetDevices() ([]models.Device, error) {
+func (c *Client) GetDevices() ([]Device, error) {
 	respBody, err := c.doRequest(http.MethodGet, "/api/device", nil)
 	if err != nil {
 		return nil, err
 	}
 
 	var resp struct {
-		Data []models.Device `json:"data"`
+		Data []Device `json:"data"`
 	}
 	if err := json.Unmarshal(respBody, &resp); err != nil {
 		return nil, fmt.Errorf("decode devices: %w", err)
@@ -186,7 +184,7 @@ func (c *Client) GetDevices() ([]models.Device, error) {
 }
 
 // GetDevice returns a single device with status
-func (c *Client) GetDevice(deviceID int) (*models.Device, error) {
+func (c *Client) GetDevice(deviceID int) (*Device, error) {
 	path := fmt.Sprintf("/api/device/%d?with[]=children&with[]=status&with[]=control", deviceID)
 	respBody, err := c.doRequest(http.MethodGet, path, nil)
 	if err != nil {
@@ -194,7 +192,7 @@ func (c *Client) GetDevice(deviceID int) (*models.Device, error) {
 	}
 
 	var resp struct {
-		Data models.Device `json:"data"`
+		Data Device `json:"data"`
 	}
 	if err := json.Unmarshal(respBody, &resp); err != nil {
 		return nil, fmt.Errorf("decode device: %w", err)
@@ -204,14 +202,14 @@ func (c *Client) GetDevice(deviceID int) (*models.Device, error) {
 }
 
 // GetPets returns all pets
-func (c *Client) GetPets() ([]models.Pet, error) {
+func (c *Client) GetPets() ([]Pet, error) {
 	respBody, err := c.doRequest(http.MethodGet, "/api/pet?with[]=photo&with[]=position&with[]=status", nil)
 	if err != nil {
 		return nil, err
 	}
 
 	var resp struct {
-		Data []models.Pet `json:"data"`
+		Data []Pet `json:"data"`
 	}
 	if err := json.Unmarshal(respBody, &resp); err != nil {
 		return nil, fmt.Errorf("decode pets: %w", err)
@@ -221,14 +219,14 @@ func (c *Client) GetPets() ([]models.Pet, error) {
 }
 
 // GetHouseholds returns all households
-func (c *Client) GetHouseholds() ([]models.Household, error) {
+func (c *Client) GetHouseholds() ([]Household, error) {
 	respBody, err := c.doRequest(http.MethodGet, "/api/household", nil)
 	if err != nil {
 		return nil, err
 	}
 
 	var resp struct {
-		Data []models.Household `json:"data"`
+		Data []Household `json:"data"`
 	}
 	if err := json.Unmarshal(respBody, &resp); err != nil {
 		return nil, fmt.Errorf("decode households: %w", err)
@@ -238,7 +236,7 @@ func (c *Client) GetHouseholds() ([]models.Household, error) {
 }
 
 // SetPetPosition sets a pet's location (inside or outside)
-func (c *Client) SetPetPosition(petID int, where models.PetPositionWhere) (*models.PetPosition, error) {
+func (c *Client) SetPetPosition(petID int, where PetPositionWhere) (*PetPosition, error) {
 	path := fmt.Sprintf("/api/pet/%d/position", petID)
 	payload := map[string]interface{}{
 		"where": int(where),
@@ -251,7 +249,7 @@ func (c *Client) SetPetPosition(petID int, where models.PetPositionWhere) (*mode
 	}
 
 	var resp struct {
-		Data models.PetPosition `json:"data"`
+		Data PetPosition `json:"data"`
 	}
 	if err := json.Unmarshal(respBody, &resp); err != nil {
 		return nil, fmt.Errorf("decode position: %w", err)

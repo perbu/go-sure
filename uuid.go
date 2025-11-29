@@ -1,4 +1,4 @@
-package api
+package gosure
 
 import (
 	"crypto/rand"

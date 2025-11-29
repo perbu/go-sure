@@ -1,4 +1,4 @@
-package models
+package gosure
 
 import "time"
 

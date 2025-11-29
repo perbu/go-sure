@@ -7,8 +7,7 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/perbu/go-sure/internal/api"
-	"github.com/perbu/go-sure/internal/models"
+	gosure "github.com/perbu/go-sure"
 )
 
 func main() {
@@ -23,19 +22,19 @@ func main() {
 		os.Exit(1)
 	}
 
-	client := api.NewClient(email, password)
+	client := gosure.NewClient(email, password)
 
 	// Check for subcommands
 	if len(os.Args) >= 3 {
 		cmd := strings.ToLower(os.Args[1])
 		petName := strings.ToLower(os.Args[2])
 
-		var position models.PetPositionWhere
+		var position gosure.PetPositionWhere
 		switch cmd {
 		case "inside", "in":
-			position = models.PetPositionInside
+			position = gosure.PetPositionInside
 		case "outside", "out":
-			position = models.PetPositionOutside
+			position = gosure.PetPositionOutside
 		default:
 			fmt.Fprintf(os.Stderr, "Unknown command: %s\n", cmd)
 			fmt.Fprintln(os.Stderr, "Usage: go-sure [inside|outside <pet-name>]")
@@ -60,7 +59,7 @@ func main() {
 	printStatus(dashboard)
 }
 
-func setPetPosition(client *api.Client, petName string, position models.PetPositionWhere) {
+func setPetPosition(client *gosure.Client, petName string, position gosure.PetPositionWhere) {
 	// Get pets to find the ID and current position
 	pets, err := client.GetPets()
 	if err != nil {
@@ -68,7 +67,7 @@ func setPetPosition(client *api.Client, petName string, position models.PetPosit
 		os.Exit(1)
 	}
 
-	var pet *models.Pet
+	var pet *gosure.Pet
 	for i := range pets {
 		if strings.EqualFold(pets[i].Name, petName) {
 			pet = &pets[i]
@@ -101,7 +100,7 @@ func setPetPosition(client *api.Client, petName string, position models.PetPosit
 	fmt.Printf("%s is now %s\n", pet.Name, position)
 }
 
-func getCurrentPosition(pet *models.Pet) *models.PetPositionWhere {
+func getCurrentPosition(pet *gosure.Pet) *gosure.PetPositionWhere {
 	if pet.Position != nil && pet.Position.Where != nil {
 		return pet.Position.Where
 	}
@@ -111,7 +110,7 @@ func getCurrentPosition(pet *models.Pet) *models.PetPositionWhere {
 	return nil
 }
 
-func printStatus(d *models.Dashboard) {
+func printStatus(d *gosure.Dashboard) {
 	fmt.Println("=== SureFlap Status ===")
 	fmt.Println()
 
@@ -138,9 +137,9 @@ func printStatus(d *models.Dashboard) {
 	}
 }
 
-func printDevice(device models.Device, indent int) {
+func printDevice(device gosure.Device, indent int) {
 	prefix := strings.Repeat("  ", indent)
-	deviceType := models.DeviceType(device.ProductID)
+	deviceType := gosure.DeviceType(device.ProductID)
 
 	fmt.Printf("%s%s (%s)\n", prefix, device.Name, deviceType)
 
@@ -170,12 +169,12 @@ func printDevice(device models.Device, indent int) {
 	// Show lock status for cat flaps/pet doors (prefer status over control)
 	var lockShown bool
 	if device.Status != nil && device.Status.Locking != nil && device.Status.Locking.Mode != nil {
-		lockMode := models.LockMode(*device.Status.Locking.Mode)
+		lockMode := gosure.LockMode(*device.Status.Locking.Mode)
 		fmt.Printf("%s  Lock: %s\n", prefix, lockMode)
 		lockShown = true
 	}
 	if !lockShown && device.Control != nil && device.Control.Locking != nil {
-		lockMode := models.LockMode(*device.Control.Locking)
+		lockMode := gosure.LockMode(*device.Control.Locking)
 		fmt.Printf("%s  Lock: %s\n", prefix, lockMode)
 	}
 
@@ -185,11 +184,11 @@ func printDevice(device models.Device, indent int) {
 	}
 }
 
-func printPet(pet models.Pet) {
+func printPet(pet gosure.Pet) {
 	fmt.Printf("%s\n", pet.Name)
 
 	// Show position
-	var position *models.PetPosition
+	var position *gosure.PetPosition
 	if pet.Position != nil {
 		position = pet.Position
 	} else if pet.Status != nil && pet.Status.Activity != nil {
@@ -197,7 +196,7 @@ func printPet(pet models.Pet) {
 	}
 
 	if position != nil && position.Where != nil {
-		location := models.PetPositionWhere(*position.Where)
+		location := gosure.PetPositionWhere(*position.Where)
 		fmt.Printf("  Location: %s\n", location)
 		if position.Since != nil {
 			duration := time.Since(*position.Since)
